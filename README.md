@@ -96,12 +96,12 @@ The support endpoint can use a local Ollama model. It only exposes tools scoped 
 ```bash
 cp .env.example .env
 # Set JWT_SECRET to a long random value before using the service.
-ollama pull llama3.1
+ollama pull qwen2.5:0.5b
 # In another terminal, start Ollama with `ollama serve` if it is not already running.
 npm run dev
 ```
 
-The smaller `qwen2.5:0.5b` model is also supported and needs about 400 MB; set `OLLAMA_MODEL=qwen2.5:0.5b` and pull that model if you prefer the smaller download. The assistant uses the model for tool selection, then formats the final status, location, and delay answer from trusted tool results so model-generated claims cannot override stored facts.
+The default `qwen2.5:0.5b` model needs about 400 MB. Larger tool-capable Ollama models can be configured with `OLLAMA_MODEL`. The assistant uses the model for tool selection, then formats the final status, location, and delay answer from trusted tool results so model-generated claims cannot override stored facts.
 
 `.env` is loaded automatically and is excluded from Git. Set `SUPPORT_LLM_PROVIDER=rules` to use the deterministic local responder instead. A Groq key is not used; do not put it in `.env` for this implementation. When using Docker, the default loopback URL points inside the container, so use the host's Ollama endpoint only if it remains restricted to your trusted local machine.
 

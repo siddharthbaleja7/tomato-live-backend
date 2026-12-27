@@ -158,12 +158,24 @@ export async function answerWithLocalLlm(question: string, supportTools: Support
       });
       for (const call of requestedTools) {
         const name = call.function?.name;
-        const handler = name === "get_order" ? supportTools.get_order :
-          name === "get_rider_location" ? supportTools.get_rider_location :
-          name === "classify_delay" ? supportTools.classify_delay : undefined;
-        const result = handler ? handler() : { error: "unsupported_tool" };
-        if (handler && name) {
-          toolResults[name as keyof typeof toolResults] = result as never;
+        let result: unknown;
+        switch (name) {
+          case "get_order":
+            toolResults.get_order = supportTools.get_order();
+            result = toolResults.get_order;
+            break;
+          case "get_rider_location":
+            toolResults.get_rider_location = supportTools.get_rider_location();
+            result = toolResults.get_rider_location;
+            break;
+          case "classify_delay":
+            toolResults.classify_delay = supportTools.classify_delay();
+            result = toolResults.classify_delay;
+            break;
+          default:
+            result = { error: "unsupported_tool" };
+        }
+        if (name === "get_order" || name === "get_rider_location" || name === "classify_delay") {
           if (!toolNames.includes(name)) toolNames.push(name);
         }
         messages.push({
@@ -183,10 +195,16 @@ export async function answerWithLocalLlm(question: string, supportTools: Support
     if (missingTools.length > 0) {
       const results: Record<string, unknown> = {};
       for (const name of missingTools) {
-        const handler = name === "get_order" ? supportTools.get_order :
-          name === "get_rider_location" ? supportTools.get_rider_location : supportTools.classify_delay;
-        results[name] = handler();
-        toolResults[name as keyof typeof toolResults] = results[name] as never;
+        if (name === "get_order") {
+          toolResults.get_order = supportTools.get_order();
+          results[name] = toolResults.get_order;
+        } else if (name === "get_rider_location") {
+          toolResults.get_rider_location = supportTools.get_rider_location();
+          results[name] = toolResults.get_rider_location;
+        } else {
+          toolResults.classify_delay = supportTools.classify_delay();
+          results[name] = toolResults.classify_delay;
+        }
         toolNames.push(name);
       }
       messages.push({
