@@ -119,6 +119,46 @@ Expired offers are marked `EXPIRED`; the worker then offers the order to the nex
 
 An operator can mint an admin JWT using `npm run admin-token -- <admin-id>` with the same `JWT_SECRET` as the service. Treat the printed token as a credential.
 
+## Test Logins
+
+Protected endpoints require `Authorization: Bearer <JWT>`. You can mint test tokens for all roles in two ways:
+
+1. **Evaluation actor generator** (requires `EVAL_ENABLED=true`):
+
+```bash
+curl -s -X POST http://localhost:3000/api/eval/actors \
+  -H "Content-Type: application/json" \
+  -d '{"riders":2,"restaurants":1,"customers":1,"near":{"lat":28.6139,"lng":77.2090},"rider_capacity":2}'
+```
+
+Returns `{ "riders": [{"id","token","capacity"}], "restaurants": [{"id","token"}], "customers": [{"id","token"}] }`.
+
+2. **Admin JWT generator**:
+
+```bash
+npm run admin-token -- admin-1
+```
+
+## Feature Status
+
+| Area | Requirement | Status | Implementation |
+|---|---|---|---|
+| **M1** | Auth, roles, validation, consistent errors | Done | `src/app.ts` (`auth`, `requireRole`, `sendError`) |
+| **M2** | Order state machine & idempotent creation | Done | `src/app.ts`, `src/db.ts` (`idx_orders_customer_idempotency`) |
+| **M3** | Rider location pings & 60s offline detection | Done | `src/app.ts`, `src/dispatch.ts` (grid cell index + `OFFLINE_MS`) |
+| **M4** | Async dispatch, 30s TTL, concurrency safety | Done | `src/index.ts`, `src/dispatch.ts` (`BEGIN IMMEDIATE` transactions) |
+| **M5** | Live tracking (SSE) & dynamic ETA | Done | `GET /api/orders/:id/track`, `getETA` |
+| **M6** | Signed payment webhook & replay protection | Done | `POST /api/payments/webhook`, `payment_events` |
+| **M7** | Grounded AI support & delay classification | Done | `POST /api/support/ask`, `POST /api/support/classify-delay`, `src/local-llm.ts` |
+| **G1** | Integration tests for dispatch & races | Done | `test/api.test.ts`, `test/local-llm.test.ts` |
+| **G2** | 300-order / 100-rider simulator | Done | `src/simulator.ts` (`npm run simulator`) |
+| **Bonus** | Rate limiting | Done | 3,000 req/min per token or IP (`src/app.ts`) |
+
+## AI Usage Log
+
+- **Tools used**: AI coding assistants were used for scaffolding Express routes, SQLite schema/transactions, integration tests, and documentation (`README.md`, `ARCHITECTURE.md`).
+- **Verification**: All generated endpoints, concurrency/race tests, webhook signature checks, and the 300-order simulator were reviewed line-by-line and verified locally (`npm test`, `npm run build`) and against the live Render deployment.
+
 ## Tests and simulator
 
 ```bash
