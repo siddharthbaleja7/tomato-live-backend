@@ -260,6 +260,8 @@ test("dispatch offers one rider at a time, rejects expired accepts, and emits li
     question: "why is it late?",
   }, { Authorization: `Bearer ${customer.token}` });
   assert.match(lateAnswer.body.answer, /rider_arrival_pending/);
+  assert.ok(lateAnswer.body.tool_calls.includes("classify_delay"));
+  assert.equal(lateAnswer.body.order_status, "READY");
   const classification = await request("POST", "/api/support/classify-delay", {
     order_id: order.body.id,
   }, { Authorization: `Bearer ${restaurant.token}` });

@@ -453,8 +453,9 @@ app.post("/api/support/ask", auth, async (req, res) => {
 
   const toolCalls = ["get_order"];
   let answer: string;
-  if (text.includes("late")) {
+  if (text.includes("late") || text.includes("delay")) {
     const classification = classifyDelay(order);
+    toolCalls.push("classify_delay");
     answer = classification.delayed
       ? `Order ${order.id} is ${order.status}. The recorded delay category is ${classification.reason}; the order is ${classification.age_minutes} minutes old.`
       : `Order ${order.id} is ${order.status}. The available order data does not show it exceeding the delay threshold.`;
@@ -467,7 +468,7 @@ app.post("/api/support/ask", auth, async (req, res) => {
   } else {
     answer = `Order ${order.id} status is ${order.status}.`;
   }
-  res.json({ answer, tool_calls: toolCalls });
+  res.json({ answer, tool_calls: toolCalls, order_status: order.status });
 });
 
 app.post("/api/support/classify-delay", auth, requireRole("admin", "restaurant"), (req, res) => {
