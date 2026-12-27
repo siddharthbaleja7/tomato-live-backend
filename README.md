@@ -36,6 +36,10 @@ docker run --name tomato-live -p 3000:3000 \
 
 The named volume persists SQLite data. For horizontally scaled deployments, use a shared queue and shared geospatial/realtime stores instead of the single-process SQLite and in-memory SSE/rate-limit state.
 
+### Render
+
+The included `render.yaml` deploys a Docker web service on Render's Free plan. Create a Blueprint from this repository's `main` branch; Render generates the JWT secret. Free services have ephemeral storage and spin down when idle, so demo orders may be lost after a restart. The hosted service uses the grounded rules responder; local Ollama remains available for development.
+
 ## Authentication
 
 Send `Authorization: Bearer <JWT>` on protected endpoints. Evaluation actors return role-specific JWTs:
