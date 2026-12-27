@@ -150,6 +150,11 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get("/", (req, res) => {
+  if (req.accepts("html")) return res.redirect("/docs");
+  res.json({ ok: true, service: "Tomato Live API", docs: "/docs", openapi: "/openapi.json", health: "/health" });
+});
+
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 app.post("/api/eval/actors", (req, res) => {
